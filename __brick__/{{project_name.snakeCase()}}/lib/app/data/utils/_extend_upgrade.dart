@@ -49,6 +49,6 @@ class _ExtendUpgrade extends _Upgrade {
 
   @override
   void noUpgradeToast() {
-    // EasyLoading.showToast('已经是最新版本了');
+    // SmartDialog.showToast('已经是最新版本了');
   }
 }

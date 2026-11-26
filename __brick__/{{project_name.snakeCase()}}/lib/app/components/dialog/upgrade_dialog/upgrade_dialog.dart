@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:get/get.dart';
+import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../gen/assets.gen.dart';
@@ -13,8 +13,9 @@ class UpgradeDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Obx(
-      () => PopScope(
+    return ListenableBuilder(
+      listenable: utils.upgrade.data,
+      builder: (context, _) => PopScope(
         canPop: !utils.upgrade.data.value.isForceUpgrade,
         child: Align(
           alignment: Alignment.topCenter,
@@ -90,8 +91,9 @@ class UpgradeDialog extends StatelessWidget {
                                     duration: const Duration(milliseconds: 200),
                                     curve: Curves.easeInOut,
                                     alignment: Alignment.topCenter,
-                                    child: Obx(
-                                      () => utils.upgrade.isDownloading.value
+                                    child: ListenableBuilder(
+                                      listenable: Listenable.merge([utils.upgrade.isDownloading, utils.upgrade.progress]),
+                                      builder: (context, _) => utils.upgrade.isDownloading.value
                                           ? Column(
                                               children: [
                                                 Text(
@@ -101,7 +103,13 @@ class UpgradeDialog extends StatelessWidget {
                                                 8.verticalSpace,
                                                 ClipRRect(
                                                   borderRadius: BorderRadius.circular(6),
-                                                  child: LinearProgressIndicator(value: utils.upgrade.progress.value, minHeight: 8.h, borderRadius: BorderRadius.circular(6), backgroundColor: Colors.grey[300], color: context.theme.primaryColor),
+                                                  child: LinearProgressIndicator(
+                                                    value: utils.upgrade.progress.value,
+                                                    minHeight: 8.h,
+                                                    borderRadius: BorderRadius.circular(6),
+                                                    backgroundColor: Colors.grey[300],
+                                                    color: Theme.of(context).primaryColor,
+                                                  ),
                                                 ),
                                                 10.verticalSpace,
                                                 Text(
@@ -134,7 +142,10 @@ class UpgradeDialog extends StatelessWidget {
                                                           side: BorderSide(color: const Color.fromRGBO(25, 25, 25, 1), width: 1.w),
                                                         ),
                                                       ),
-                                                      onPressed: Get.back,
+                                                      onPressed: () {
+                                                        utils.upgrade.cancelUpgrade();
+                                                        SmartDialog.dismiss(tag: 'upgrade_dialog');
+                                                      },
                                                       child: Center(
                                                         child: Text(
                                                           '取消更新',
@@ -174,7 +185,7 @@ class UpgradeDialog extends StatelessWidget {
                   //     child: GestureDetector(
                   //       onTap: () {
                   //         utils.upgrade.cancelUpgrade();
-                  //         Get.back();
+                  //         SmartDialog.dismiss(tag: 'upgrade_dialog');
                   //       },
                   //       child: Assets.components.upgradeClose.image(width: 26.w, height: 26.h),
                   //     ),

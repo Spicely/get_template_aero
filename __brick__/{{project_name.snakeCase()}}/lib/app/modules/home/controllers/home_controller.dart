@@ -1,22 +1,30 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../controllers/global_controller.dart';
+class HomeState {
+  final int currentIndex;
 
-class HomeController extends GetxController {
-  late PageController pageController = PageController(initialPage: currentIndex.value);
+  const HomeState({this.currentIndex = 0});
 
-  GlobalController g = Get.find<GlobalController>();
+  HomeState copyWith({int? currentIndex}) {
+    return HomeState(currentIndex: currentIndex ?? this.currentIndex);
+  }
+}
 
-  RxInt currentIndex = 0.obs;
+class HomeController extends Notifier<HomeState> {
+  late PageController pageController;
 
   @override
-  void onReady() {
-    super.onReady();
+  HomeState build() {
+    pageController = PageController(initialPage: 0);
+    ref.onDispose(pageController.dispose);
+    return const HomeState();
   }
 
   void onChangeIndex(int index) {
-    currentIndex.value = index;
+    state = state.copyWith(currentIndex: index);
     pageController.jumpToPage(index);
   }
 }
+
+final homeControllerProvider = NotifierProvider.autoDispose<HomeController, HomeState>(HomeController.new);

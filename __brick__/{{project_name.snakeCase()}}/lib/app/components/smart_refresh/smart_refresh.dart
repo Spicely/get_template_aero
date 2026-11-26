@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:get/get.dart';
 
 import '../empty/empty.dart';
 import '../future_layout_builder/future_layout_builder.dart';
@@ -13,7 +12,7 @@ class SmartRefresh extends StatelessWidget {
   final Future<void> Function()? onLoadMore;
   final Future<dynamic> Function()? initData;
 
-  /// 响应式的判空方法，用于自动展示空组件
+  /// 判空方法，用于自动展示空组件（由外层 ConsumerWidget 状态变化驱动刷新）
   final bool Function()? isEmpty;
 
   final String emptyText;
@@ -73,13 +72,11 @@ class SmartRefresh extends StatelessWidget {
         Widget content = childBuilder(context, physics);
 
         if (isEmpty != null) {
-          content = Obx(() {
-            return Empty(
-              isEmpty: isEmpty!(),
-              emptyText: emptyText,
-              child: childBuilder(context, physics),
-            );
-          });
+          content = Empty(
+            isEmpty: isEmpty!(),
+            emptyText: emptyText,
+            child: childBuilder(context, physics),
+          );
         }
 
         if (initData != null) {

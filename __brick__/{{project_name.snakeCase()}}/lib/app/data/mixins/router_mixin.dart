@@ -1,6 +1,4 @@
-import 'package:get/get.dart';
-
-import '../../routes/app_pages.dart';
+import '../../routes/app_router.dart';
 
 /////////////////////////////////////////////////////////////////////////
 ///
@@ -17,6 +15,9 @@ import '../../routes/app_pages.dart';
 mixin RouterMixin {
   /// 跳转到浏览器
   void toBrowser(String url, {String? title}) {
-    Get.toNamed(Routes.BROWSER, parameters: {'url': url, 'title': title ?? ''});
+    AppRouter.router.pushNamed(
+      Routes.BROWSER,
+      queryParameters: {'url': url, 'title': title ?? ''},
+    );
   }
 }

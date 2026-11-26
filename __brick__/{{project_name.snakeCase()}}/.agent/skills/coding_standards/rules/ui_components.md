@@ -149,7 +149,7 @@
 
 #### 6. Dialogs
 
-**Rule:** Custom dialog components MUST be created in their own folder under `lib/app/components/dialog/` (e.g., `lib/app/components/dialog/{dialog_name}/{dialog_name}.dart`). Do not write raw UI widgets directly inside `Get.dialog`.
+**Rule:** Custom dialog components MUST be created in their own folder under `lib/app/components/dialog/` (e.g., `lib/app/components/dialog/{dialog_name}/{dialog_name}.dart`). Do not write raw UI widgets directly inside `SmartDialog.show`.
 
 **Component:** `PermissionDialog`
 
@@ -169,4 +169,4 @@
 **Component:** `ConfirmDialog`
 
 - **Path:** `lib/app/components/dialog/confirm_dialog/confirm_dialog.dart`
-- **Description:** A modern, customizable confirmation dialog replacing `Get.defaultDialog`.
+- **Description:** A modern, customizable confirmation dialog displayed via `SmartDialog.show`.

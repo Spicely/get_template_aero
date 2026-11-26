@@ -13,14 +13,14 @@ part of '../utils.dart';
 //////////////////////////////////////////////////////////////////////////
 
 class _Upgrade with PermissionMixin {
-  RxBool isUpgrade = false.obs;
+  final ValueNotifier<bool> isUpgrade = ValueNotifier(false);
 
-  RxBool isDownloading = false.obs;
+  final ValueNotifier<bool> isDownloading = ValueNotifier(false);
 
   /// 进度
-  RxDouble progress = 0.0.obs;
+  final ValueNotifier<double> progress = ValueNotifier(0.0);
 
-  Rx<UpgradeModel> data = UpgradeModel().obs;
+  final ValueNotifier<UpgradeModel> data = ValueNotifier(UpgradeModel());
 
   /// 更新APP
   void inspect({bool callToast = true}) {
@@ -33,7 +33,12 @@ class _Upgrade with PermissionMixin {
           if (data.value.isSilentUpgrade) {
             upgrade();
           } else {
-            Get.dialog(const UpgradeDialog(), barrierDismissible: false);
+            SmartDialog.show(
+              tag: 'upgrade_dialog',
+              clickMaskDismiss: false,
+              backType: SmartBackType.block,
+              builder: (_) => const UpgradeDialog(),
+            );
           }
         } else {
           isUpgrade.value = false;

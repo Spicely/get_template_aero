@@ -17,7 +17,7 @@ Depending on your current task, you MUST use the `view_file` tool to read the re
    - Read this when dealing with data, API calls, routing, permissions, or dialog invocations. It covers usage of the `utils` object and `lib/app/data` structure.
 
 3. **[General Guidelines](rules/general_guidelines.md)**
-   - Read this for general file structure, naming conventions, and state management (GetX).
+   - Read this for general file structure, naming conventions, and state management (Riverpod).
 
 4. **[UI/UX & Interaction Design](rules/ui_ux_design.md)**
    - Read this for interaction design rules, animations, state transitions, and physical feedback.

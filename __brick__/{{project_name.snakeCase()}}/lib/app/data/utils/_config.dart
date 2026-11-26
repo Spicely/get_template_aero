@@ -25,6 +25,9 @@ class _Config {
   /// 应用名称
   String appName = 'Template';
 
+  /// SDK 配置
+  final SdkConfigModel sdkConfig = SdkConfigModel();
+
   Future<void> init() async {
     if (_isInit) return;
     _isInit = true;

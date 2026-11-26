@@ -3,10 +3,9 @@ import 'dart:io';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 import '../../../data/utils/utils.dart';
-import '../../../routes/app_pages.dart';
+import '../../../routes/app_router.dart';
 
 /////////////////////////////////////////////////////////////////////////
 ///
@@ -55,7 +54,7 @@ class PrivacyDialog extends StatelessWidget {
                       text: '《隐私协议》',
                       recognizer: TapGestureRecognizer()
                         ..onTap = () {
-                          Get.toNamed(Routes.BROWSER, parameters: {'url': privacyUrl, 'title': '隐私协议'});
+                          AppRouter.router.pushNamed(Routes.BROWSER, queryParameters: {'url': privacyUrl, 'title': '隐私协议'});
                         },
                       style: const TextStyle(color: Colors.blue),
                     ),
@@ -63,7 +62,7 @@ class PrivacyDialog extends StatelessWidget {
                       text: '《用户协议》',
                       recognizer: TapGestureRecognizer()
                         ..onTap = () {
-                          Get.toNamed(Routes.BROWSER, parameters: {'url': userAgreementUrl, 'title': '用户协议'});
+                          AppRouter.router.pushNamed(Routes.BROWSER, queryParameters: {'url': userAgreementUrl, 'title': '用户协议'});
                         },
                       style: const TextStyle(color: Colors.blue),
                     ),

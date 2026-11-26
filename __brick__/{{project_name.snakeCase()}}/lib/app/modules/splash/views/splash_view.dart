@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../controllers/splash_controller.dart';
 
@@ -15,10 +15,27 @@ import '../controllers/splash_controller.dart';
 ///
 //////////////////////////////////////////////////////////////////////////
 
-class SplashView extends GetView<SplashController> {
+class SplashView extends ConsumerStatefulWidget {
   const SplashView({super.key});
+
+  @override
+  ConsumerState<SplashView> createState() => _SplashViewState();
+}
+
+class _SplashViewState extends ConsumerState<SplashView> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref.read(splashControllerProvider.notifier).onReady();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
+    ref.watch(splashControllerProvider);
+    final controller = ref.read(splashControllerProvider.notifier);
     return Scaffold(
       body: controller.splash.image(fit: BoxFit.cover, width: double.infinity, height: double.infinity),
     );

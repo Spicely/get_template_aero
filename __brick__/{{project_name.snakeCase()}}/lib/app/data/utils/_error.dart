@@ -20,19 +20,23 @@ class _Error {
   }
 
   void error(Object error) {
-    EasyLoading.dismiss();
+    SmartDialog.dismiss(status: SmartStatus.loading);
     utils.logger.e(error);
     switch (error) {
       case ToastException():
-        EasyLoading.showToast(error.message);
+        SmartDialog.showToast(error.message);
       case PermissionException():
-        Get.dialog(PermissionDialog(exception: error), barrierDismissible: false, useSafeArea: false);
+        SmartDialog.show(
+          clickMaskDismiss: false,
+          backType: SmartBackType.block,
+          builder: (_) => PermissionDialog(exception: error),
+        );
       case LoginCancelException(showPrompt: true):
         break;
       case InsufficientPointsException():
-        EasyLoading.showToast('积分余额不足');
+        SmartDialog.showToast('积分余额不足');
       case DioException():
-        EasyLoading.showToast(error.message ?? '');
+        SmartDialog.showToast(error.message ?? '');
       default:
         break;
     }

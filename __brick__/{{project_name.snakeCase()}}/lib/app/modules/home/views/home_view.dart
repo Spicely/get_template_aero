@@ -1,19 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:get/get.dart';
 
 import '../../../components/cached_image/cached_image.dart';
+import '../../../controllers/global_controller.dart';
 import '../controllers/home_controller.dart';
 
-class HomeView extends GetView<HomeController> {
+class HomeView extends ConsumerWidget {
   const HomeView({super.key});
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final homeState = ref.watch(homeControllerProvider);
+    final homeController = ref.read(homeControllerProvider.notifier);
+    final menuItems = ref.watch(globalControllerProvider.select((s) => s.menuItems));
+
     return Scaffold(
       appBar: AppBar(title: const Text('HomeView'), centerTitle: true),
       body: PageView(
-        controller: controller.pageController,
-        children: controller.g.menuItems
+        controller: homeController.pageController,
+        children: menuItems
             .map(
               (e) => switch (e.key) {
                 'home' => const Center(child: Text('index Page')),
@@ -25,29 +31,27 @@ class HomeView extends GetView<HomeController> {
             )
             .toList(),
       ),
-      bottomNavigationBar: Obx(
-        () => BottomNavigationBar(
-          currentIndex: controller.currentIndex.value,
-          landscapeLayout: BottomNavigationBarLandscapeLayout.linear,
-          elevation: 2.0,
-          type: BottomNavigationBarType.fixed,
-          showUnselectedLabels: true,
-          showSelectedLabels: true,
-          selectedFontSize: 15.sp,
-          unselectedFontSize: 15.sp,
-          selectedItemColor: Colors.black,
-          unselectedItemColor: const Color.fromRGBO(129, 129, 129, 1),
-          items: controller.g.menuItems
-              .map(
-                (e) => BottomNavigationBarItem(
-                  icon: CachedImage(imageUrl: e.icon, width: 34.w),
-                  activeIcon: CachedImage(imageUrl: e.activeIcon, width: 34.w),
-                  label: e.label,
-                ),
-              )
-              .toList(),
-          onTap: controller.onChangeIndex,
-        ),
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: homeState.currentIndex,
+        landscapeLayout: BottomNavigationBarLandscapeLayout.linear,
+        elevation: 2.0,
+        type: BottomNavigationBarType.fixed,
+        showUnselectedLabels: true,
+        showSelectedLabels: true,
+        selectedFontSize: 15.sp,
+        unselectedFontSize: 15.sp,
+        selectedItemColor: Colors.black,
+        unselectedItemColor: const Color.fromRGBO(129, 129, 129, 1),
+        items: menuItems
+            .map(
+              (e) => BottomNavigationBarItem(
+                icon: CachedImage(imageUrl: e.icon, width: 34.w),
+                activeIcon: CachedImage(imageUrl: e.activeIcon, width: 34.w),
+                label: e.label,
+              ),
+            )
+            .toList(),
+        onTap: homeController.onChangeIndex,
       ),
     );
   }

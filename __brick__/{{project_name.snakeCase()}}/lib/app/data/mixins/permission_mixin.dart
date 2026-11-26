@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:get/get.dart';
+import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../enums/permission_type.dart';
@@ -24,6 +24,8 @@ import '../utils/utils.dart';
 //////////////////////////////////////////////////////////////////////////
 
 mixin PermissionMixin {
+  static const String _permissionBannerTag = 'permission_banner';
+
   /// 获取定位权限
   Future<void> requestLocationPermission() async {
     if (await Permission.location.request().isGranted) {
@@ -60,11 +62,12 @@ mixin PermissionMixin {
           '${utils.config.appName}正在向您获取"存储权限"，同意后，用于为您提供图片保存/视频保存/文件下载功能',
         );
         status = await Permission.photos.request();
+        await _dismissSnackbar();
         if (status.isGranted) {
           return;
         }
       }
-      Get.closeCurrentSnackbar();
+      await _dismissSnackbar();
       throw PermissionException(PermissionType.storage, '存储权限获取失败');
     }
     DeviceInfoPlugin deviceInfo = DeviceInfoPlugin();
@@ -86,9 +89,8 @@ mixin PermissionMixin {
         );
         imagesStatus = await Permission.photos.request();
         videoStatus = await Permission.videos.request();
-        Get.back();
       }
-      Get.closeCurrentSnackbar();
+      await _dismissSnackbar();
       if (imagesStatus.isGranted && videoStatus.isGranted) {
         return;
       } else {
@@ -108,7 +110,7 @@ mixin PermissionMixin {
         imagesStatus = await Permission.photos.request();
         videoStatus = await Permission.videos.request();
       }
-      Get.closeCurrentSnackbar();
+      await _dismissSnackbar();
       if (imagesStatus.isGranted && videoStatus.isGranted) {
         return;
       } else {
@@ -134,7 +136,7 @@ mixin PermissionMixin {
           manageExternal = await Permission.manageExternalStorage.request().isGranted;
         }
       }
-      Get.closeCurrentSnackbar();
+      await _dismissSnackbar();
       if (storagePermission || manageExternal) {
         return;
       }
@@ -153,29 +155,59 @@ mixin PermissionMixin {
     );
     await Future.delayed(const Duration(seconds: 2));
     if (await Permission.requestInstallPackages.request().isGranted) {
-      Get.closeCurrentSnackbar();
+      await _dismissSnackbar();
       return;
     }
-    Get.closeCurrentSnackbar();
+    await _dismissSnackbar();
     throw PermissionException(PermissionType.installPackages, '安装权限获取失败');
   }
 
   void _snackbar(String title, String message) {
-    Get.rawSnackbar(
-      titleText: Text(
-        title,
-        style: TextStyle(color: const Color.fromRGBO(25, 25, 25, 1), fontWeight: FontWeight.bold, fontSize: 18.sp),
+    SmartDialog.show(
+      tag: _permissionBannerTag,
+      alignment: Alignment.topCenter,
+      maskColor: Colors.transparent,
+      clickMaskDismiss: false,
+      usePenetrate: true,
+      backType: SmartBackType.ignore,
+      builder: (_) => SafeArea(
+        bottom: false,
+        child: Container(
+          width: double.infinity,
+          margin: EdgeInsets.symmetric(horizontal: 15.w).copyWith(top: 12.h),
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(8.r),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.08),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: TextStyle(color: const Color.fromRGBO(25, 25, 25, 1), fontWeight: FontWeight.bold, fontSize: 18.sp),
+              ),
+              4.verticalSpace,
+              Text(
+                message,
+                style: TextStyle(color: const Color.fromRGBO(129, 129, 129, 1), fontSize: 13.sp),
+              ),
+            ],
+          ),
+        ),
       ),
-      messageText: Text(
-        message,
-        style: TextStyle(color: const Color.fromRGBO(129, 129, 129, 1), fontSize: 13.sp),
-      ),
-      margin: EdgeInsets.symmetric(horizontal: 15.w).copyWith(top: 54.h),
-      borderRadius: 8.r,
-      snackPosition: SnackPosition.TOP,
-      backgroundColor: Colors.white,
-      isDismissible: false,
-      duration: null,
     );
+  }
+
+  Future<void> _dismissSnackbar() {
+    return SmartDialog.dismiss(tag: _permissionBannerTag);
   }
 }

@@ -228,7 +228,7 @@ class _Tools {
         _updateDownloadModel(model);
       },
     );
-    Future.delayed(2.seconds, () {
+    Future.delayed(const Duration(seconds: 2), () {
       _removeDownload(downloadModel.id);
     });
     return savePath;

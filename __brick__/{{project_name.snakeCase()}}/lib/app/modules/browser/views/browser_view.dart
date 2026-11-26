@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../../data/theme/theme_custom.dart';
@@ -17,29 +17,35 @@ import '../controllers/browser_controller.dart';
 ///
 //////////////////////////////////////////////////////////////////////////
 
-class BrowserView extends GetView<BrowserController> {
-  const BrowserView({super.key});
+class BrowserView extends ConsumerWidget {
+  final String url;
+  final String title;
+
+  const BrowserView({super.key, required this.url, required this.title});
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final params = (url: url, title: title);
+    final progressValue = ref.watch(browserControllerProvider(params));
+    final webViewController = ref.read(browserControllerProvider(params).notifier).webViewController;
+
     return Scaffold(
       appBar: AppBar(
-        title: Text(controller.title),
+        title: Text(title),
         centerTitle: true,
       ),
       body: Column(
         children: [
-          Obx(
-            () => controller.progressValue > 0 && controller.progressValue < 1
-                ? LinearProgressIndicator(
-                    value: controller.progressValue.value,
-                    minHeight: 2,
-                    backgroundColor: context.eTheme.subColor,
-                    valueColor: AlwaysStoppedAnimation(context.theme.primaryColor),
-                  )
-                : Container(),
-          ),
+          progressValue > 0 && progressValue < 1
+              ? LinearProgressIndicator(
+                  value: progressValue,
+                  minHeight: 2,
+                  backgroundColor: context.eTheme.subColor,
+                  valueColor: AlwaysStoppedAnimation(Theme.of(context).primaryColor),
+                )
+              : Container(),
           Expanded(
-            child: WebViewWidget(controller: controller.controller),
+            child: WebViewWidget(controller: webViewController),
           ),
         ],
       ),

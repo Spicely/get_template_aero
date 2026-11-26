@@ -1,6 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../../../data/exception/permission_exception.dart';
@@ -20,12 +20,12 @@ class PermissionDialog extends StatelessWidget {
       ),
       actions: <Widget>[
         CupertinoDialogAction(
-          onPressed: Get.back,
+          onPressed: () => SmartDialog.dismiss(),
           child: const Text('取消', style: TextStyle(color: Colors.black)),
         ),
         CupertinoDialogAction(
           onPressed: () {
-            Get.back();
+            SmartDialog.dismiss();
             openAppSettings();
           },
           child: const Text('确认', style: TextStyle(color: Colors.blue)),

@@ -15,6 +15,10 @@ mason make get_template_aero -o ../.mason_playground \
     --app_display_name "Test App" \
     --flavor_name test \
     --description_info "Auto generated test template" \
+    --channel_android DLXJJL001 \
+    --channel_ios DNXJ2IOS \
+    --id_android 45 \
+    --id_ios 46 \
     --on-conflict overwrite
 
 echo "==> 📦 2. 进入项目开始校验..."
